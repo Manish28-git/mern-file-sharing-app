@@ -1,1 +1,18 @@
 .env
+
+# Node modules
+backend/node_modules/
+frontend/node_modules/
+
+# Environment variables
+backend/.env
+
+# Uploaded files (do NOT upload user files)
+fileFolder/
+
+# Logs
+npm-debug.log*
+
+# Build folders
+dist/
+build/

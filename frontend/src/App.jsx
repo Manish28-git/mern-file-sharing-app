@@ -9,7 +9,7 @@ function App() {
 
   const uploadRef = useRef();
 
-  const handleUpload = () => {
+  const handleUploadClick = () => {
     uploadRef.current.click();
   };
 
@@ -17,7 +17,7 @@ function App() {
     if (res) {
       navigator.clipboard.writeText(res);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000); // reset after 2 sec
+      setTimeout(() => setCopied(false), 2000);
     }
   };
 
@@ -28,65 +28,49 @@ function App() {
   };
 
   useEffect(() => {
-    const apiCall = async () => {
+    const uploadFile = async () => {
       if (file) {
-        const fileData = new FormData();
-        fileData.append("name", file.name);
-        fileData.append("file", file);
+        const data = new FormData();
+        data.append("name", file.name);
+        data.append("file", file);
 
-        const response = await UploadFile(fileData);
+        const response = await UploadFile(data);
         setRes(response?.path);
       }
     };
-    apiCall();
+    uploadFile();
   }, [file]);
 
   return (
-    <div className="container">
-      <h1>File Sharing App</h1>
+    <div className="background">
+      <div className="card">
+        <h1>File Sharing</h1>
+        <p className="subtitle">Upload and share files instantly</p>
 
-      <div>
-        <button onClick={handleUpload}>Upload</button>
+        <button className="upload-btn" onClick={handleUploadClick}>
+          {file ? file.name : "Select File"}
+        </button>
+
         <input
           type="file"
           ref={uploadRef}
-          style={{ display: "none" }}
-          onChange={(event) => setFile(event.target.files[0])}
+          hidden
+          onChange={(e) => setFile(e.target.files[0])}
         />
+
+        {res && (
+          <div className="result">
+            <input type="text" value={res} readOnly />
+
+            <div className="actions">
+              <button onClick={handleCopy}>
+                {copied ? "Copied ✓" : "Copy"}
+              </button>
+              <button onClick={handleOpen}>Download</button>
+            </div>
+          </div>
+        )}
       </div>
-
-      {res && (
-        <div
-          style={{
-            marginTop: "20px",
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-            flexWrap: "wrap",
-          }}
-        >
-          <a href={res}>{res}</a>
-
-          <button onClick={handleCopy}>
-            {copied ? (
-              <span
-                style={{
-                  //green checkmark
-                  color: "green",
-                  fontSize: "20px",
-                  fontWeight: "bold",
-                }}
-              >
-                ✔
-              </span>
-            ) : (
-              "Copy"
-            )}
-          </button>
-
-          <button onClick={handleOpen}>Download</button>
-        </div>
-      )}
     </div>
   );
 }
